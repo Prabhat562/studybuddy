@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="notebook">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Partner Finder | FoCP (CSE-1003)</title>
+<style>
+  /* ---- Themes: each one is a set of colours ---- */
+  :root, [data-theme="notebook"] { --bg:#f7f9fc; --card:#ffffff; --ink:#1b2a4a; --muted:#5b6784; --line:#dbe3ef; --accent:#2f6fed; --onaccent:#ffffff; --tag:#ffe45e; --tagink:#222; --good:#1e9e6a; --bad:#b3261e; --warn:#fff3c4; --shadow:0 2px 8px rgba(20,40,80,.08); }
+  [data-theme="dark"]     { --bg:#0b0f19; --card:#141b2d; --ink:#e6e9f2; --muted:#98a2bd; --line:#23304a; --accent:#8ab4ff; --onaccent:#0b1020; --tag:#ffd45e; --tagink:#222; --good:#4fd1a0; --bad:#ff8a80; --warn:#3d3516; --shadow:0 2px 10px rgba(0,0,0,.45); }
+  [data-theme="midnight"] { --bg:#0f1629; --card:#172039; --ink:#e8ecf8; --muted:#9aa7c7; --line:#27324f; --accent:#7aa2ff; --onaccent:#0b1226; --tag:#f2c94c; --tagink:#222; --good:#4fd1a0; --bad:#ff8a80; --warn:#3d3516; --shadow:0 2px 10px rgba(0,0,0,.35); }
+  [data-theme="forest"]   { --bg:#f3f8f3; --card:#ffffff; --ink:#17331f; --muted:#55705c; --line:#d5e5d6; --accent:#1f8a4c; --onaccent:#ffffff; --tag:#cfe86b; --tagink:#223; --good:#1f8a4c; --bad:#b3261e; --warn:#fff3c4; --shadow:0 2px 8px rgba(20,60,30,.08); }
+  [data-theme="sunset"]   { --bg:#fff6f0; --card:#ffffff; --ink:#3b1d1d; --muted:#7b5a52; --line:#f1d9c9; --accent:#c8421a; --onaccent:#ffffff; --tag:#ffd37a; --tagink:#222; --good:#7a3fb5; --bad:#b3261e; --warn:#fff3c4; --shadow:0 2px 8px rgba(120,50,20,.08); }
+  [data-theme="ocean"]    { --bg:#eef7fb; --card:#ffffff; --ink:#0d2b3e; --muted:#4d6b7d; --line:#cfe5ef; --accent:#0b7fab; --onaccent:#ffffff; --tag:#9be7ff; --tagink:#012333; --good:#14866d; --bad:#b3261e; --warn:#fff3c4; --shadow:0 2px 8px rgba(0,60,90,.08); }
+  [data-theme="rose"]     { --bg:#fdf2f6; --card:#ffffff; --ink:#3d1630; --muted:#7a5470; --line:#f0d6e3; --accent:#b8336a; --onaccent:#ffffff; --tag:#ffc2dc; --tagink:#3d1630; --good:#2e8b57; --bad:#b3261e; --warn:#fff3c4; --shadow:0 2px 8px rgba(120,20,70,.08); }
+
+  [hidden] { display:none !important; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  .wrap { max-width:900px; margin:0 auto; padding:20px 16px 40px; }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; }
+  h1 { margin:0; font-size:1.9rem; }
+  h2 { margin:0 0 10px; font-size:1.2rem; }
+  h3 { margin:12px 0 6px; font-size:1rem; }
+  .intro { margin:6px 0 0; color:var(--muted); }
+  .topright { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .topright select { width:auto; }
+
+  /* Hero section */
+  .hero { background:linear-gradient(135deg, var(--accent), var(--good)); color:var(--onaccent); border-radius:14px; padding:22px; margin:16px 0; box-shadow:var(--shadow); }
+  .hero h2 { font-size:1.5rem; margin:0 0 6px; color:var(--onaccent); }
+  .hero p { margin:0 0 14px; opacity:.95; }
+  .hero-btn { background:var(--card); color:var(--ink); font-weight:700; }
+
+  .idcard { background:var(--card); border:1px solid var(--line); border-left:6px solid var(--accent); border-radius:10px; padding:14px 18px; margin:0 0 16px; box-shadow:var(--shadow); display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px 16px; }
+  .idcard span { display:block; color:var(--muted); font-size:.85rem; }
+  .idcard strong { font-size:1rem; }
+
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; text-align:center; box-shadow:var(--shadow); }
+  .stat b { display:block; font-size:1.7rem; color:var(--accent); }
+  .stat span { color:var(--muted); font-size:.9rem; }
+
+  .admin-bar { background:var(--tag); color:var(--tagink); padding:8px 12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:18px; box-shadow:var(--shadow); }
+  label { display:block; font-weight:600; font-size:.95rem; margin:12px 0 4px; }
+  label small { font-weight:400; color:var(--muted); }
+  input, select, textarea { width:100%; padding:10px 12px; font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; }
+  textarea { min-height:70px; resize:vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline:3px solid var(--accent); outline-offset:1px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+
+  .slot { border:1px dashed var(--line); border-radius:10px; padding:12px 14px; margin:14px 0 0; }
+  .slot legend { font-weight:700; padding:0 6px; }
+  .quick { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; margin:0; font-weight:500; border:1px solid var(--line); border-radius:999px; padding:5px 12px; cursor:pointer; background:var(--bg); }
+  .chip input { width:auto; }
+
+  .contact-row { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:end; }
+  .share { display:flex; align-items:center; gap:6px; margin:0 0 10px; font-weight:500; font-size:.9rem; white-space:nowrap; }
+  .share input { width:auto; }
+
+  button { font:inherit; cursor:pointer; border:0; border-radius:8px; padding:9px 16px; }
+  button:disabled { opacity:.55; cursor:default; }
+  .primary { background:var(--accent); color:var(--onaccent); font-weight:600; }
+  .ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .ghost:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+  .danger { color:var(--bad) !important; }
+  .small { padding:5px 10px; font-size:.9rem; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+  .error { color:var(--bad); min-height:1.3em; margin:8px 0 0; font-weight:600; }
+
+  .match { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:12px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+  .toolbar label { margin:0; font-weight:500; display:flex; gap:6px; align-items:center; }
+  .toolbar select { width:auto; }
+  .toolbar .meta { margin-left:auto; }
+  .filters { margin-top:10px; }
+  .meta { color:var(--muted); font-size:.92rem; margin:2px 0; }
+  .note { color:var(--muted); font-size:.88rem; margin:10px 0 0; }
+
+  /* Cards */
+  .post { background:var(--card); border:1px solid var(--line); border-left:6px solid var(--accent); border-radius:12px; padding:14px 16px; margin-bottom:12px; box-shadow:var(--shadow); animation:fadeUp .35s ease both; transition:transform .15s; }
+  .post:hover { transform:translateY(-2px); }
+  .post.group { border-left-color:var(--good); }
+  .post.filled { opacity:.65; }
+  .post h3 { margin:0 0 6px; font-size:1.08rem; }
+  .post-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; align-items:flex-start; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .tag { background:var(--tag); color:var(--tagink); font-size:.8rem; font-weight:600; padding:2px 9px; border-radius:999px; }
+  .tag-branch { background:var(--line); color:var(--ink); }
+  .tag-done { background:var(--good); color:#fff; }
+  .tag-warn { background:var(--bad); color:#fff; }
+  .expiry { color:var(--bad); font-size:.85rem; }
+  .pills { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
+  .pill { font-size:.85rem; font-weight:600; padding:3px 10px; border-radius:999px; }
+  .pill.day { background:var(--accent); color:var(--onaccent); }
+  .pill.time { background:var(--tag); color:var(--tagink); }
+  .pill.place { background:var(--good); color:#fff; }
+  .pill.match { background:var(--ink); color:var(--card); }
+  .about { margin:6px 0 0; }
+
+  .empty { text-align:center; color:var(--muted); padding:28px 0; }
+  .empty-emoji { font-size:2.6rem; }
+
+  dialog { max-width:460px; width:92%; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); padding:20px; }
+  dialog::backdrop { background:rgba(0,0,0,.5); }
+  dl { margin:12px 0; } dt { font-weight:600; margin-top:10px; } dd { margin:0; color:var(--muted); }
+  .contact-item { margin:10px 0; }
+  .contact-item a { color:var(--accent); word-break:break-all; font-weight:600; }
+  .contact-item .info-label { margin-bottom:2px; }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:16px 0; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .post { animation:none; transition:none; } }
+
+  .info-label { display:block; font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+
+  @media (max-width:640px) {
+    .grid2, .grid3, .stats { grid-template-columns:1fr; }
+    .toolbar .meta { margin-left:0; }
+    .contact-row { grid-template-columns:1fr; }
+    .share { white-space:normal; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>📚 Study Partner Finder</h1>
+      <p class="intro">Find a study group or a project partner who is free at the same time and place as you.</p>
+    </div>
+    <div class="topright">
+      <button class="ghost small" id="adminBtn" type="button">🔐 Admin login</button>
+      <label for="themeSel" style="margin:0">🎨 Theme</label>
+      <select id="themeSel"></select>
+    </div>
+  </header>
+
+  <!-- Hero section -->
+  <section class="hero">
+    <h2>Find your study partner 🎓</h2>
+    <p>Post what you need, see who is free at the same time, and connect in one tap.</p>
+    <button class="hero-btn" id="heroBtn" type="button">➕ Post a request</button>
+  </section>
+
+  <!-- Project details required by the assignment -->
+  <div class="idcard">
+    <div><span>Name</span><strong>Parbhat Tigunayak</strong></div>
+    <div><span>Scholar No</span><strong>26U020008</strong></div>
+    <div><span>Course</span><strong>FoCP (CSE-1003)</strong></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b><span>Requests</span></div>
+    <div class="stat"><b id="sOpen">0</b><span>Still open</span></div>
+    <div class="stat"><b id="sFilled">0</b><span>Partner found</span></div>
+  </div>
+
+  <main>
+    <!-- Shown only in admin mode -->
+    <div class="admin-bar" id="adminBar" hidden>
+      <span>🛡 Admin mode: you can remove any request, see reports, and clear them.</span>
+      <button class="ghost small" id="adminLogout" type="button">Log out admin</button>
+    </div>
+
+    <!-- Post form -->
+    <section class="panel" id="postSection">
+      <h2 id="formTitle">✍️ Post a request</h2>
+      <form id="postForm" novalidate>
+        <div class="grid2">
+          <div>
+            <label for="f_name">👤 Your name</label>
+            <input id="f_name" maxlength="40" autocomplete="name">
+          </div>
+          <div>
+            <label for="f_scholar">🪪 Scholar No <small>(private, never shown to students)</small></label>
+            <input id="f_scholar" maxlength="12" placeholder="e.g. 26U020008">
+          </div>
+        </div>
+
+        <div class="grid3">
+          <div><label for="f_branch">🏷 Branch</label><select id="f_branch"></select></div>
+          <div><label for="f_year">🎓 Year</label><select id="f_year"></select></div>
+          <div>
+            <label for="f_kind">🎯 I am looking for</label>
+            <select id="f_kind">
+              <option value="group">A study group</option>
+              <option value="partner">A project partner</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="f_subject">📘 Subject or project</label>
+        <input id="f_subject" maxlength="60" placeholder="e.g. Single variable calculus">
+
+        <label for="f_about">📝 More details</label>
+        <textarea id="f_about" maxlength="200" placeholder="e.g. Revising limits and series before the exam"></textarea>
+
+        <fieldset class="slot">
+          <legend>📅 When and where</legend>
+          <div class="quick">
+            <button type="button" class="ghost small" data-q="weekdays">Weekdays</button>
+            <button type="button" class="ghost small" data-q="weekend">Weekend</button>
+            <button type="button" class="ghost small" data-q="all">Every day</button>
+            <button type="button" class="ghost small" data-q="none">Clear</button>
+          </div>
+          <div class="chips" id="f_days"></div>
+
+          <div class="grid3" style="margin-top:12px">
+            <div><label for="f_from">🕒 From</label><input id="f_from" type="time" value="18:00"></div>
+            <div><label for="f_to">🕕 To</label><input id="f_to" type="time" value="20:00"></div>
+            <div>
+              <label for="f_mode">📍 Where</label>
+              <select id="f_mode">
+                <option>On campus</option>
+                <option>Online</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="f_place">🗺 Place or meeting link (optional)</label>
+          <input id="f_place" maxlength="80" placeholder="e.g. Library 2nd floor, or a Google Meet link">
+        </fieldset>
+
+        <fieldset class="slot">
+          <legend>📇 How to contact you</legend>
+          <p class="note">Fill in at least one, and tick "Show to students" for the ones you want shared.</p>
+
+          <div class="contact-row">
+            <div>
+              <label for="f_phone">📞 Phone <small>(exactly 10 digits)</small></label>
+              <input id="f_phone" type="tel" inputmode="numeric" maxlength="10" placeholder="e.g. 9876543210">
+            </div>
+            <label class="share"><input type="checkbox" id="sh_phone" checked> Show to students</label>
+          </div>
+
+          <div class="contact-row">
+            <div>
+              <label for="f_email">✉️ Email</label>
+              <input id="f_email" type="email" maxlength="80" placeholder="you@example.com">
+            </div>
+            <label class="share"><input type="checkbox" id="sh_email" checked> Show to students</label>
+          </div>
+
+          <div class="contact-row">
+            <div>
+              <label for="f_insta">📸 Instagram</label>
+              <input id="f_insta" maxlength="100" placeholder="@your_username">
+            </div>
+            <label class="share"><input type="checkbox" id="sh_instagram" checked> Show to students</label>
+          </div>
+
+          <div class="contact-row">
+            <div>
+              <label for="f_linkedin">💼 LinkedIn profile link</label>
+              <input id="f_linkedin" maxlength="150" placeholder="linkedin.com/in/your-name">
+            </div>
+            <label class="share"><input type="checkbox" id="sh_linkedin" checked> Show to students</label>
+          </div>
+        </fieldset>
+
+        <p class="error" id="f_error" role="alert"></p>
+        <div class="actions">
+          <button class="primary" id="submitBtn" type="submit">Post request</button>
+          <button class="ghost" id="cancelEdit" type="button" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Filters and results -->
+    <section class="panel">
+      <h2>🔎 Find a partner</h2>
+      <input id="search" type="search" placeholder="Search by subject, name, branch or place" aria-label="Search">
+
+      <div class="grid3 filters">
+        <select id="fKind" aria-label="Type">
+          <option value="all">All types</option>
+          <option value="group">Study groups</option>
+          <option value="partner">Project partners</option>
+        </select>
+        <select id="fBranch" aria-label="Branch"></select>
+        <select id="fDay" aria-label="Day"></select>
+        <select id="fSlot" aria-label="Time of day">
+          <option value="all">Any time</option>
+          <option value="morning">Morning (before 12 PM)</option>
+          <option value="afternoon">Afternoon (12 to 5 PM)</option>
+          <option value="evening">Evening (after 5 PM)</option>
+        </select>
+        <select id="fMode" aria-label="Place">
+          <option value="all">Any place</option>
+          <option value="On campus">On campus</option>
+          <option value="Online">Online</option>
+        </select>
+        <select id="fStatus" aria-label="Status">
+          <option value="open">Open only</option>
+          <option value="all">Open and filled</option>
+        </select>
+      </div>
+
+      <!-- Match my free time -->
+      <div class="match">
+        <h3>🎯 Match my free time</h3>
+        <p class="note">Choose the days and hours you are free. Only requests that overlap with your time are shown, best overlap first.</p>
+        <div class="chips" id="m_days"></div>
+        <div class="grid2" style="margin-top:10px">
+          <div><label for="m_from">🕒 My start</label><input id="m_from" type="time" value="18:00"></div>
+          <div><label for="m_to">🕕 My end</label><input id="m_to" type="time" value="20:00"></div>
+        </div>
+        <div class="actions">
+          <button class="primary small" id="matchBtn" type="button">🎯 Match my free time</button>
+          <span class="meta" id="matchStatus"></span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label>Sort by
+          <select id="fSort">
+            <option value="new">Newest first</option>
+            <option value="time">Earliest time slot</option>
+            <option value="place">Place (campus first)</option>
+            <option value="branch">Branch</option>
+          </select>
+        </label>
+        <button class="ghost small" id="clearFilters" type="button">Clear filters</button>
+        <span class="meta" id="count"></span>
+      </div>
+      <p class="note" id="sync"></p>
+
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <footer>Built for FoCP (CSE-1003) by Parbhat Tigunayak, 26U020008.</footer>
+</div>
+
+<dialog id="details"></dialog>
+
+<script>
+  // ---- Settings ----
+  const COUNTRY_CODE = "91";          // used for WhatsApp links (India). Change if needed.
+  const EXPIRE_DAYS = 14;             // must match the server
+  const HIDE_AT = 3;                  // must match the server
+  const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const BRANCHES = ["CSE","IT","ECE","EE","ME","CE","Other"];
+  const YEARS = ["1st year","2nd year","3rd year","4th year"];
+  const CONTACTS = ["phone","email","instagram","linkedin"];
+  const SCHOLAR_RE = /^[A-Z0-9]{9,12}$/;
+  const THEMES = [["auto","Auto (device)"],["notebook","Notebook"],["dark","Dark"],["midnight","Midnight"],["forest","Forest"],["sunset","Sunset"],["ocean","Ocean"],["rose","Rose"]];
+
+  let posts = [];
+  let tokens = read("spf-tokens", {});          // post id -> owner code (only your own posts)
+  let reported = read("spf-reported", []);      // post ids this device has reported
+  let editingId = null;
+  let adminKey = sessionStorage.getItem("spf-admin") || "";
+  let matchOn = false;
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+  // ---- Small helpers ----
+  const $ = id => document.getElementById(id);
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;   // textContent is safe from code injection
+    return e;
+  }
+  function opt(value, label) { const o = el("option", "", label); o.value = value; return o; }
+  function options(sel, list, first) {
+    sel.innerHTML = "";
+    if (first) sel.appendChild(opt(first[0], first[1]));
+    list.forEach(v => sel.appendChild(opt(v, v)));
+  }
+  function btn(text, cls, fn) { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; }
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function read(k, fallback) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : fallback; } catch (e) { return fallback; } }
+  function mins(t) { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; }
+  function ts(p) { return new Date(p.createdAt).getTime() || 0; }
+  function slotOf(p) { const h = parseInt(p.from, 10); return h < 12 ? "morning" : (h < 17 ? "afternoon" : "evening"); }
+  function placeIcon(p) { return p.mode === "Online" ? "💻" : "🏫"; }
+  function placeText(p) { return p.mode + (p.place ? " (" + p.place + ")" : ""); }
+  function pill(text, cls) { return el("span", "pill " + cls, text); }
+  function fmtDate(t) { return new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+  function ago(iso) {
+    const t = new Date(iso).getTime();
+    if (!t) return "";
+    const m = Math.floor((Date.now() - t) / 60000);
+    if (m < 1) return "just now";
+    if (m < 60) return m + " min ago";
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + (h === 1 ? " hour ago" : " hours ago");
+    const d = Math.floor(h / 24);
+    return d + (d === 1 ? " day ago" : " days ago");
+  }
+  function expiresText(iso) {
+    const created = new Date(iso).getTime();
+    if (!created) return "";
+    const exp = created + EXPIRE_DAYS * 86400000;
+    const left = Math.ceil((exp - Date.now()) / 86400000);
+    return left > 0 ? "Expires " + fmtDate(exp) + " (" + left + (left === 1 ? " day" : " days") + " left)" : "Expiring very soon";
+  }
+  function durationText(min) {
+    const h = Math.floor(min / 60), m = min % 60;
+    return (h ? h + "h " : "") + (m ? m + "m" : "").trim();
+  }
+  function normalize(p) {
+    return Object.assign({ branch:"", year:"", kind:"group", subject:"", about:"", days:[], from:"00:00", to:"00:00", mode:"On campus", place:"", phone:"", email:"", instagram:"", linkedin:"", shareContacts:[], reports:0, status:"open" }, p);
+  }
+  // Only the contacts the student chose to share (older posts without a choice show all filled ones)
+  function contactParts(p) {
+    const shared = p.shareContacts && p.shareContacts.length ? p.shareContacts : CONTACTS;
+    const parts = [];
+    if (shared.includes("phone") && p.phone) parts.push({ icon:"📞", label:"Phone", text:p.phone, href:"tel:" + p.phone, copy:p.phone });
+    if (shared.includes("email") && p.email) parts.push({ icon:"✉️", label:"Email", text:p.email, href:"mailto:" + p.email, copy:p.email });
+    if (shared.includes("instagram") && p.instagram) parts.push({ icon:"📸", label:"Instagram", text:"@" + p.instagram, href:"https://www.instagram.com/" + encodeURIComponent(p.instagram), copy:"@" + p.instagram });
+    if (shared.includes("linkedin") && p.linkedin) parts.push({ icon:"💼", label:"LinkedIn", text:p.linkedin, href:p.linkedin, copy:p.linkedin });
+    return parts;
+  }
+
+  // ---- Themes (Auto follows the device's dark or light setting) ----
+  function applyTheme() {
+    const choice = read("spf-theme", "auto");
+    const resolved = choice === "auto" ? (systemDark.matches ? "dark" : "notebook") : choice;
+    document.documentElement.setAttribute("data-theme", resolved);
+    $("themeSel").value = choice;
+  }
+  function setTheme(choice) { store("spf-theme", choice); applyTheme(); }
+  systemDark.addEventListener("change", applyTheme);
+
+  // ---- Talk to the server ----
+  function api(method, url, body, extra) {
+    const headers = Object.assign({ "Content-Type": "application/json" }, extra || {});
+    return fetch(url, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined });
+  }
+  function ownerHeaders(id) { return tokens[id] ? { "x-owner-token": tokens[id] } : {}; }
+
+  async function load() {
+    try {
+      let res;
+      if (adminKey) {
+        res = await api("GET", "/api/admin/posts", null, { "x-admin-key": adminKey });
+        if (res.status === 403) {
+          alert("The admin key was rejected. Please log in again.");
+          adminLogout();
+          return;
+        }
+      } else {
+        res = await fetch("/api/posts");
+      }
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      posts = (await res.json()).map(normalize);
+      $("sync").textContent = adminKey
+        ? "Admin view: includes reported and hidden requests. Refreshes automatically."
+        : "Shared with every student using this link. Refreshes automatically.";
+    } catch (e) {
+      $("sync").textContent = "Could not reach the server (" + e.message + "). Check that it is running.";
+    }
+    render();
+  }
+
+  // ---- Admin ----
+  function updateAdminUI() {
+    $("adminBar").hidden = !adminKey;
+    $("adminBtn").hidden = !!adminKey;
+  }
+  async function adminLogin() {
+    const key = prompt("Enter the admin key:");
+    if (!key) return;
+    try {
+      const res = await api("POST", "/api/admin/check", null, { "x-admin-key": key });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { alert("Admin login failed (HTTP " + res.status + "): " + (data.error || "unknown error")); return; }
+      adminKey = key;
+      sessionStorage.setItem("spf-admin", key);
+      updateAdminUI();
+      load();
+    } catch (e) {
+      alert("Network error: " + e.message);
+    }
+  }
+  function adminLogout() {
+    adminKey = "";
+    sessionStorage.removeItem("spf-admin");
+    updateAdminUI();
+    load();
+  }
+  async function adminRemove(p) {
+    if (!confirm("Remove this request as admin? This cannot be undone.")) return;
+    try {
+      const res = await api("DELETE", "/api/admin/posts/" + p._id, null, { "x-admin-key": adminKey });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert("Could not remove (HTTP " + res.status + "): " + (data.error || "unknown error"));
+        return;
+      }
+      load();
+    } catch (e) {
+      alert("Network error while removing: " + e.message);
+    }
+  }
+  async function adminClearReports(p) {
+    try {
+      const res = await api("PATCH", "/api/admin/posts/" + p._id + "/clear-reports", null, { "x-admin-key": adminKey });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { alert("Could not clear reports (HTTP " + res.status + "): " + (data.error || "unknown error")); return; }
+      load();
+    } catch (e) {
+      alert("Network error: " + e.message);
+    }
+  }
+
+  // ---- Form ----
+  function setDays(list) {
+    document.querySelectorAll("#f_days input").forEach(c => { c.checked = list.includes(c.value); });
+  }
+  function getDays() {
+    return Array.from(document.querySelectorAll("#f_days input:checked")).map(c => c.value);
+  }
+  function setShare(list) {
+    CONTACTS.forEach(k => { $("sh_" + k).checked = list.includes(k); });
+  }
+  function resetForm() {
+    editingId = null;
+    $("postForm").reset();
+    setDays([]);
+    setShare(CONTACTS);
+    $("formTitle").textContent = "✍️ Post a request";
+    $("submitBtn").textContent = "Post request";
+    $("cancelEdit").hidden = true;
+    $("f_error").textContent = "";
+  }
+  function startEdit(p) {
+    editingId = p._id;
+    $("f_name").value = p.name;
+    $("f_scholar").value = "";                      // private, so it is never shown again
+    $("f_scholar").placeholder = "Leave blank to keep your saved number";
+    $("f_branch").value = p.branch;
+    $("f_year").value = p.year;
+    $("f_kind").value = p.kind;
+    $("f_subject").value = p.subject;
+    $("f_about").value = p.about;
+    setDays(p.days);
+    $("f_from").value = p.from;
+    $("f_to").value = p.to;
+    $("f_mode").value = p.mode;
+    $("f_place").value = p.place;
+    $("f_phone").value = p.phone;
+    $("f_email").value = p.email;
+    $("f_insta").value = p.instagram ? "@" + p.instagram : "";
+    $("f_linkedin").value = p.linkedin;
+    setShare(p.shareContacts && p.shareContacts.length ? p.shareContacts : CONTACTS);
+    $("formTitle").textContent = "✏️ Edit your request";
+    $("submitBtn").textContent = "Save changes";
+    $("cancelEdit").hidden = false;
+    $("postSection").scrollIntoView({ behavior: "smooth" });
+  }
+
+  // Input rules: scholar number uppercase letters and digits only, phone digits only (max 10)
+  $("f_scholar").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12); });
+  $("f_phone").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10); });
+
+  $("postForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const err = $("f_error");
+    err.textContent = "";
+
+    const scholar = $("f_scholar").value.trim();
+    const phone = $("f_phone").value.trim();
+    const shareKeys = CONTACTS.filter(k => $("sh_" + k).checked && (
+      k === "phone" ? phone : k === "email" ? $("f_email").value.trim() :
+      k === "instagram" ? $("f_insta").value.trim() : $("f_linkedin").value.trim()
+    ));
+
+    // Friendly checks before sending (the server checks again)
+    if (!editingId || scholar) {
+      if (!SCHOLAR_RE.test(scholar)) { err.textContent = "Scholar No must be 9 to 12 capital letters or digits, for example 26U020008."; return; }
+    }
+    if (phone && phone.length !== 10) { err.textContent = "Phone number must be exactly 10 digits."; return; }
+    if (!shareKeys.length) { err.textContent = "Tick 'Show to students' next to at least one contact you filled in."; return; }
+
+    const body = {
+      name: $("f_name").value,
+      scholarNo: scholar,
+      branch: $("f_branch").value,
+      year: $("f_year").value,
+      kind: $("f_kind").value,
+      subject: $("f_subject").value,
+      about: $("f_about").value,
+      days: getDays(),
+      from: $("f_from").value,
+      to: $("f_to").value,
+      mode: $("f_mode").value,
+      place: $("f_place").value,
+      phone: phone,
+      email: $("f_email").value,
+      instagram: $("f_insta").value,
+      linkedin: $("f_linkedin").value,
+      shareContacts: shareKeys
+    };
+
+    try {
+      const res = editingId
+        ? await api("PUT", "/api/posts/" + editingId, body, ownerHeaders(editingId))
+        : await api("POST", "/api/posts", body);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { err.textContent = data.error || ("Could not save (HTTP " + res.status + ")."); return; }
+      if (!editingId) {
+        tokens[data.post._id] = data.ownerToken;
+        store("spf-tokens", tokens);
+      }
+      resetForm();
+      await load();
+    } catch (ex) {
+      err.textContent = "Network error: " + ex.message;
+    }
+  });
+
+  $("cancelEdit").onclick = resetForm;
+
+  document.querySelector(".quick").addEventListener("click", function (e) {
+    const q = e.target.dataset.q;
+    if (!q) return;
+    const sets = { weekdays: ["Mon","Tue","Wed","Thu","Fri"], weekend: ["Sat","Sun"], all: DAYS, none: [] };
+    setDays(sets[q]);
+  });
+
+  // ---- Actions on your own posts ----
+  async function setStatus(p, status) {
+    const res = await api("PATCH", "/api/posts/" + p._id + "/status", { status: status }, ownerHeaders(p._id));
+    if (!res.ok) { alert((await res.json().catch(() => ({}))).error || "Could not update."); return; }
+    load();
+  }
+  async function removePost(p) {
+    if (!confirm("Delete this request? This cannot be undone.")) return;
+    const res = await api("DELETE", "/api/posts/" + p._id, null, ownerHeaders(p._id));
+    if (!res.ok) { alert((await res.json().catch(() => ({}))).error || "Could not delete."); return; }
+    delete tokens[p._id];
+    store("spf-tokens", tokens);
+    load();
+  }
+
+  // ---- Report ----
+  async function reportPost(p) {
+    if (!confirm("Report this request as inappropriate?")) return;
+    try {
+      const res = await api("POST", "/api/posts/" + p._id + "/report");
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 409) { markReported(p._id); alert(data.error); load(); return; }
+      if (!res.ok) { alert(data.error || ("Could not report (HTTP " + res.status + ")")); return; }
+      markReported(p._id);
+      load();
+    } catch (e) {
+      alert("Network error: " + e.message);
+    }
+  }
+  function markReported(id) {
+    if (!reported.includes(id)) { reported.push(id); store("spf-reported", reported); }
+  }
+
+  // ---- "I'm interested" (WhatsApp if a phone was shared, otherwise email) ----
+  function interested(p) {
+    const when = p.days.join(", ") + " " + p.from + " to " + p.to;
+    const msg = "Hi, I saw your request for " + p.subject + " on Study Partner Finder. I'm free " + when + ". Are you still looking?";
+    if (p.phone) {
+      window.open("https://wa.me/" + COUNTRY_CODE + p.phone + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    } else if (p.email) {
+      window.location.href = "mailto:" + p.email + "?subject=" + encodeURIComponent("Study Partner Finder: " + p.subject) + "&body=" + encodeURIComponent(msg);
+    }
+  }
+
+  // ---- Details popup ----
+  function copyText(t) {
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => alert("Copied.")).catch(() => alert(t));
+    else alert(t);
+  }
+  function showDetails(p) {
+    const d = $("details");
+    d.innerHTML = "";
+    d.appendChild(el("h2", "", p.subject));
+    d.appendChild(el("p", "meta", "🧑 " + p.name + "  ·  🏷 " + p.branch + "  ·  🎓 " + p.year));
+
+    const dl = el("dl");
+    [
+      ["🎯 Looking for", p.kind === "group" ? "Study group" : "Project partner"],
+      ["📝 Details", p.about || "None given"],
+      ["📅 Free days", p.days.join(", ")],
+      ["🕒 Time", p.from + " to " + p.to],
+      ["📍 Where", placeText(p)],
+      ["📌 Status", p.status === "filled" ? "Partner found" : "Open"],
+      ["⏱ Posted", ago(p.createdAt)]
+    ].forEach(function (r) { dl.append(el("dt", "", r[0]), el("dd", "", r[1])); });
+    d.appendChild(dl);
+
+    d.appendChild(el("h3", "", "📇 Contact (shared by the student)"));
+    const parts = contactParts(p);
+    if (!parts.length) d.appendChild(el("p", "meta", "No contact details were shared."));
+    parts.forEach(function (c) {
+      const row = el("div", "contact-item");
+      row.appendChild(el("span", "info-label", c.icon + " " + c.label));
+      const a = el("a", "", c.text);
+      a.href = c.href;
+      a.rel = "noopener noreferrer";
+      if (c.href.indexOf("http") === 0) a.target = "_blank";
+      row.appendChild(a);
+      d.appendChild(row);
+    });
+
+    const row = el("div", "actions");
+    row.append(
+      btn("📋 Copy all contact", "ghost", () => copyText(parts.map(c => c.label + ": " + c.copy).join("\n"))),
+      btn("Close", "primary", () => d.close())
+    );
+    d.appendChild(row);
+    d.showModal();
+  }
+
+  // ---- Match my free time ----
+  function myDayList() {
+    return Array.from(document.querySelectorAll("#m_days input:checked")).map(c => c.value);
+  }
+  function myTimeValid() {
+    return myDayList().length > 0 && mins($("m_from").value) < mins($("m_to").value);
+  }
+  // Minutes of overlap between the post and the student's own time (0 means no match)
+  function overlap(p) {
+    const my = myDayList();
+    if (!p.days.some(d => my.includes(d))) return 0;
+    const start = Math.max(mins(p.from), mins($("m_from").value));
+    const end = Math.min(mins(p.to), mins($("m_to").value));
+    return end > start ? end - start : 0;
+  }
+  function updateMatchUI() {
+    $("matchBtn").textContent = matchOn ? "✖ Turn off matching" : "🎯 Match my free time";
+    $("matchStatus").textContent = matchOn ? "Showing students free at the same time as you, best overlap first." : "";
+  }
+  $("matchBtn").onclick = function () {
+    if (!matchOn && !myTimeValid()) {
+      alert("Choose at least one of your free days, and make sure your start time is earlier than your end time.");
+      return;
+    }
+    matchOn = !matchOn;
+    updateMatchUI();
+    render();
+  };
+
+  // ---- Build one card ----
+  function card(p, ov) {
+    const c = el("article", "post " + p.kind + (p.status === "filled" ? " filled" : ""));
+
+    const head = el("div", "post-head");
+    head.appendChild(el("h3", "", p.subject));
+    const tags = el("div", "tags");
+    tags.append(el("span", "tag", p.kind === "group" ? "👥 Study group" : "🤝 Project partner"));
+    tags.append(el("span", "tag tag-branch", p.branch || "No branch"));
+    if (p.status === "filled") tags.append(el("span", "tag tag-done", "✅ Partner found"));
+    if (adminKey && p.reports > 0) tags.append(el("span", "tag tag-warn", "⚠️ Reports: " + p.reports));
+    if (adminKey && p.reports >= HIDE_AT) tags.append(el("span", "tag tag-warn", "🙈 Hidden from students"));
+    head.appendChild(tags);
+    c.appendChild(head);
+
+    c.appendChild(el("p", "meta", "🧑 " + p.name + "  ·  🎓 " + p.year + "  ·  ⏱ " + ago(p.createdAt)));
+    const exp = expiresText(p.createdAt);
+    if (exp) c.appendChild(el("p", "expiry", "⏳ " + exp));
+
+    const pills = el("div", "pills");
+    p.days.forEach(d => pills.appendChild(pill("📅 " + d, "day")));
+    pills.appendChild(pill("🕒 " + p.from + " – " + p.to, "time"));
+    pills.appendChild(pill(placeIcon(p) + " " + placeText(p), "place"));
+    if (ov) pills.appendChild(pill("🎯 " + durationText(ov) + " overlap", "match"));
+    c.appendChild(pills);
+
+    if (p.about) c.appendChild(el("p", "about", "📝 " + p.about));
+
+    const act = el("div", "actions");
+    act.appendChild(btn("👁 View details", "ghost", () => showDetails(p)));
+    if (p.phone || p.email) {
+      act.appendChild(btn(p.phone ? "💬 I'm interested" : "✉️ I'm interested", "ghost", () => interested(p)));
+    }
+    const isReported = reported.includes(p._id);
+    const rb = btn(isReported ? "✓ Reported" : "🚩 Report", "ghost", () => reportPost(p));
+    rb.disabled = isReported;
+    act.appendChild(rb);
+
+    if (tokens[p._id]) {   // your own posts
+      act.appendChild(btn("✏️ Edit", "ghost", () => startEdit(p)));
+      act.appendChild(btn(p.status === "filled" ? "↩ Reopen" : "✅ Mark partner found", "ghost",
+        () => setStatus(p, p.status === "filled" ? "open" : "filled")));
+      act.appendChild(btn("🗑 Delete", "ghost danger", () => removePost(p)));
+    }
+    if (adminKey) {        // admin tools on every post, including your own
+      act.appendChild(btn("🛡 Remove (admin)", "ghost danger", () => adminRemove(p)));
+      if (p.reports > 0) act.appendChild(btn("Clear reports (admin)", "ghost", () => adminClearReports(p)));
+    }
+    c.appendChild(act);
+    return c;
+  }
+
+  // ---- Sorting options ----
+  const SORTS = {
+    new:    (a, b) => ts(b) - ts(a),
+    time:   (a, b) => mins(a.from) - mins(b.from) || a.mode.localeCompare(b.mode),
+    place:  (a, b) => a.mode.localeCompare(b.mode) || (a.place || "").localeCompare(b.place || ""),
+    branch: (a, b) => (a.branch || "").localeCompare(b.branch || "")
+  };
+
+  // ---- Filter, sort and draw ----
+  function render() {
+    $("sTotal").textContent = posts.length;
+    $("sOpen").textContent = posts.filter(p => p.status !== "filled").length;
+    $("sFilled").textContent = posts.filter(p => p.status === "filled").length;
+
+    const f = {
+      kind: $("fKind").value, branch: $("fBranch").value, day: $("fDay").value,
+      slot: $("fSlot").value, mode: $("fMode").value, status: $("fStatus").value,
+      q: $("search").value.trim().toLowerCase(), sort: $("fSort").value
+    };
+
+    let shown = posts.filter(p =>
+      (f.kind === "all" || p.kind === f.kind) &&
+      (f.branch === "all" || p.branch === f.branch) &&
+      (f.day === "all" || p.days.includes(f.day)) &&
+      (f.slot === "all" || slotOf(p) === f.slot) &&
+      (f.mode === "all" || p.mode === f.mode) &&
+      (f.status === "all" || p.status !== "filled") &&
+      (!f.q || [p.subject, p.name, p.branch, p.place, p.about].join(" ").toLowerCase().indexOf(f.q) !== -1)
+    );
+
+    let overlaps = {};
+    if (matchOn) {
+      // Keep only posts that overlap with the student's time; best overlap first
+      shown = shown
+        .map(p => ({ p: p, ov: overlap(p) }))
+        .filter(x => x.ov > 0)
+        .sort((a, b) => b.ov - a.ov)
+        .map(x => { overlaps[x.p._id] = x.ov; return x.p; });
+    } else {
+      shown.sort(SORTS[f.sort]);
+    }
+
+    $("count").textContent = shown.length + (shown.length === 1 ? " request" : " requests");
+
+    const list = $("list");
+    list.innerHTML = "";
+    if (!shown.length) {
+      const box = el("div", "empty");
+      box.appendChild(el("div", "empty-emoji", matchOn ? "🎯" : (posts.length ? "🔍" : "📭")));
+      box.appendChild(el("p", "", matchOn
+        ? "No requests overlap with your free time yet. Try other days or hours."
+        : (posts.length ? "No requests match these filters. Try clearing them."
+                        : "No requests yet. Be the first to post one above! 🚀")));
+      list.appendChild(box);
+      return;
+    }
+    shown.forEach(p => list.appendChild(card(p, overlaps[p._id] || 0)));
+  }
+
+  // ---- Start up ----
+  options($("f_branch"), BRANCHES, ["", "Choose branch"]);
+  options($("f_year"), YEARS);
+  options($("fBranch"), BRANCHES, ["all", "All branches"]);
+  options($("fDay"), DAYS, ["all", "Any day"]);
+
+  function buildChips(container, prefix) {
+    DAYS.forEach(function (d) {
+      const lab = el("label", "chip");
+      const cb = el("input");
+      cb.type = "checkbox";
+      cb.value = d;
+      lab.append(cb, d);
+      container.appendChild(lab);
+    });
+  }
+  buildChips($("f_days"));
+  buildChips($("m_days"));
+
+  THEMES.forEach(([v, l]) => $("themeSel").appendChild(opt(v, l)));
+  $("themeSel").addEventListener("change", e => setTheme(e.target.value));
+  applyTheme();
+
+  $("heroBtn").onclick = function () {
+    $("postSection").scrollIntoView({ behavior: "smooth" });
+    $("f_name").focus();
+  };
+
+  $("adminBtn").onclick = adminLogin;
+  $("adminLogout").onclick = adminLogout;
+  updateAdminUI();
+
+  ["fKind", "fBranch", "fDay", "fSlot", "fMode", "fStatus", "fSort"].forEach(id => $(id).addEventListener("change", render));
+  $("search").addEventListener("input", render);
+  $("m_from").addEventListener("change", () => { if (matchOn) render(); });
+  $("m_to").addEventListener("change", () => { if (matchOn) render(); });
+  $("m_days").addEventListener("change", () => { if (matchOn) render(); });
+  $("clearFilters").onclick = function () {
+    ["fKind", "fBranch", "fDay", "fSlot", "fMode"].forEach(id => { $(id).value = "all"; });
+    $("fStatus").value = "open";
+    $("fSort").value = "new";
+    $("search").value = "";
+    render();
+  };
+
+  load();
+  setInterval(load, 30000);
+</script>
+</body>
+</html>
