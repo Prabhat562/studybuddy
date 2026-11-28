@@ -1,0 +1,20 @@
+{
+  "name": "studybuddy",
+  "version": "1.0.0",
+  "description": "",
+  "main": "sserver.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "mongodb": "^7.9.1",
+    "mongoose": "^9.13.1"
+  }
+}
